@@ -1,6 +1,25 @@
-//Version 6
-import java.util.HashMap;
-import java.util.Map;
+//Version 7
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+// Bogie Class
+class Bogie {
+    String name;
+    int capacity;
+
+    // Constructor
+    Bogie(String name, int capacity) {
+        this.name = name;
+        this.capacity = capacity;
+    }
+
+    // toString() for easy printing
+    @Override
+    public String toString() {
+        return name + " -> " + capacity;
+    }
+}
 
 public class TrainConsistManagementApp {
 
@@ -9,22 +28,29 @@ public class TrainConsistManagementApp {
         // Welcome Message
         System.out.println("=== Train Consist Management App ===");
 
-        // Create HashMap for Bogie -> Capacity
-        Map<String, Integer> bogieCapacityMap = new HashMap<>();
+        // Create List of Bogies
+        List<Bogie> bogies = new ArrayList<>();
 
-        // Insert Data (Bogie -> Capacity)
-        bogieCapacityMap.put("Sleeper", 72);
-        bogieCapacityMap.put("AC Chair", 60);
-        bogieCapacityMap.put("First Class", 40);
+        // Add Bogies
+        bogies.add(new Bogie("Sleeper", 72));
+        bogies.add(new Bogie("AC Chair", 60));
+        bogies.add(new Bogie("First Class", 40));
 
-        // Display Bogie Capacity Details
-        System.out.println("\nBogie Capacity Details:");
+        System.out.println("\nBefore Sorting:");
+        System.out.println(bogies);
 
-        for (Map.Entry<String, Integer> entry : bogieCapacityMap.entrySet()) {
-            System.out.println(entry.getKey() + " -> " + entry.getValue());
-        }
+        // Sort by Capacity (Ascending)
+        bogies.sort(Comparator.comparingInt(b -> b.capacity));
 
-        // Continue to next use case
+        System.out.println("\nAfter Sorting by Capacity (Ascending):");
+        System.out.println(bogies);
+
+        // Sort by Capacity (Descending)
+        bogies.sort(Comparator.comparingInt((Bogie b) -> b.capacity).reversed());
+
+        System.out.println("\nAfter Sorting by Capacity (Descending):");
+        System.out.println(bogies);
+
         System.out.println("\nSystem ready for further operations...");
     }
 }
