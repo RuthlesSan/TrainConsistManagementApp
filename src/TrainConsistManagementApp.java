@@ -1,6 +1,6 @@
-//Version 5
-import java.util.LinkedHashSet;
-import java.util.Set;
+//Version 6
+import java.util.HashMap;
+import java.util.Map;
 
 public class TrainConsistManagementApp {
 
@@ -9,22 +9,22 @@ public class TrainConsistManagementApp {
         // Welcome Message
         System.out.println("=== Train Consist Management App ===");
 
-        // Create LinkedHashSet for Train Formation
-        Set<String> trainFormation = new LinkedHashSet<>();
+        // Create HashMap for Bogie -> Capacity
+        Map<String, Integer> bogieCapacityMap = new HashMap<>();
 
-        // Add Bogies
-        trainFormation.add("Engine");
-        trainFormation.add("Sleeper");
-        trainFormation.add("Cargo");
-        trainFormation.add("Guard");
+        // Insert Data (Bogie -> Capacity)
+        bogieCapacityMap.put("Sleeper", 72);
+        bogieCapacityMap.put("AC Chair", 60);
+        bogieCapacityMap.put("First Class", 40);
 
-        // Attempt to add duplicate
-        trainFormation.add("Sleeper"); // duplicate (ignored)
+        // Display Bogie Capacity Details
+        System.out.println("\nBogie Capacity Details:");
 
-        // Display Final Formation
-        System.out.println("\nFinal Train Formation (Insertion Order Preserved):");
-        System.out.println(trainFormation);
+        for (Map.Entry<String, Integer> entry : bogieCapacityMap.entrySet()) {
+            System.out.println(entry.getKey() + " -> " + entry.getValue());
+        }
 
+        // Continue to next use case
         System.out.println("\nSystem ready for further operations...");
     }
 }
