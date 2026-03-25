@@ -1,4 +1,4 @@
-//Version 1
+//Version 2
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,14 +9,33 @@ public class TrainConsistManagementApp {
         // Welcome Message
         System.out.println("=== Train Consist Management App ===");
 
-        // Initialize Train Consist (Empty List)
-        List<String> trainConsist = new ArrayList<>();
+        // Initialize Passenger Bogie List
+        List<String> passengerBogies = new ArrayList<>();
 
-        // Display Initial Bogie Count
-        System.out.println("Train consist initialized.");
-        System.out.println("Initial bogie count: " + trainConsist.size());
+        // Adding Bogies
+        passengerBogies.add("Sleeper");
+        passengerBogies.add("AC Chair");
+        passengerBogies.add("First Class");
 
-        // Continue to next use case (placeholder)
-        System.out.println("System ready for further operations...");
+        System.out.println("\nPassenger bogies after addition:");
+        System.out.println(passengerBogies);
+
+        // Removing a Bogie (AC Chair)
+        passengerBogies.remove("AC Chair");
+
+        System.out.println("\nAfter removing 'AC Chair':");
+        System.out.println(passengerBogies);
+
+        // Checking existence of Sleeper
+        boolean exists = passengerBogies.contains("Sleeper");
+
+        System.out.println("\nIs 'Sleeper' present? " + exists);
+
+        // Final List State
+        System.out.println("\nFinal Passenger Bogies:");
+        System.out.println(passengerBogies);
+
+        // Continue to next use case
+        System.out.println("\nSystem ready for further operations...");
     }
 }
