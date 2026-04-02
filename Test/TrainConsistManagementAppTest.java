@@ -1,56 +1,53 @@
 package test;
 
 import main.TrainConsistManagementApp;
+import main.TrainConsistManagementApp.GoodsBogie;
 import org.junit.jupiter.api.Test;
+import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TrainConsistManagementAppTest {
 
     @Test
-    public void testRegex_ValidTrainID() {
-        assertTrue(TrainConsistManagementApp.validateTrainID("TRN-1234"));
+    public void testSafety_AllBogiesValid() {
+        List<GoodsBogie> bogies = Arrays.asList(
+                new GoodsBogie("Cylindrical", "Petroleum"),
+                new GoodsBogie("Rectangular", "Coal")
+        );
+        assertTrue(TrainConsistManagementApp.isTrainSafetyCompliant(bogies));
     }
 
     @Test
-    public void testRegex_InvalidTrainIDFormat() {
-        assertFalse(TrainConsistManagementApp.validateTrainID("TRAIN12"));
-        assertFalse(TrainConsistManagementApp.validateTrainID("TRN12A"));
-        assertFalse(TrainConsistManagementApp.validateTrainID("1234-TRN"));
+    public void testSafety_CylindricalWithInvalidCargo() {
+        List<GoodsBogie> bogies = Arrays.asList(
+                new GoodsBogie("Cylindrical", "Coal"),
+                new GoodsBogie("Rectangular", "Grain")
+        );
+        assertFalse(TrainConsistManagementApp.isTrainSafetyCompliant(bogies));
     }
 
     @Test
-    public void testRegex_ValidCargoCode() {
-        assertTrue(TrainConsistManagementApp.validateCargoCode("PET-AB"));
+    public void testSafety_NonCylindricalBogiesAllowed() {
+        List<GoodsBogie> bogies = Arrays.asList(
+                new GoodsBogie("Rectangular", "Coal"),
+                new GoodsBogie("Open", "Grain")
+        );
+        assertTrue(TrainConsistManagementApp.isTrainSafetyCompliant(bogies));
     }
 
     @Test
-    public void testRegex_InvalidCargoCodeFormat() {
-        assertFalse(TrainConsistManagementApp.validateCargoCode("PET-ab"));
-        assertFalse(TrainConsistManagementApp.validateCargoCode("PET123"));
-        assertFalse(TrainConsistManagementApp.validateCargoCode("AB-PET"));
+    public void testSafety_MixedBogiesWithViolation() {
+        List<GoodsBogie> bogies = Arrays.asList(
+                new GoodsBogie("Cylindrical", "Petroleum"),
+                new GoodsBogie("Cylindrical", "Coal"),
+                new GoodsBogie("Rectangular", "Grain")
+        );
+        assertFalse(TrainConsistManagementApp.isTrainSafetyCompliant(bogies));
     }
 
     @Test
-    public void testRegex_TrainIDDigitLengthValidation() {
-        assertFalse(TrainConsistManagementApp.validateTrainID("TRN-123"));
-        assertFalse(TrainConsistManagementApp.validateTrainID("TRN-12345"));
-    }
-
-    @Test
-    public void testRegex_CargoCodeUppercaseValidation() {
-        assertFalse(TrainConsistManagementApp.validateCargoCode("PET-aB"));
-        assertFalse(TrainConsistManagementApp.validateCargoCode("PET-ab"));
-    }
-
-    @Test
-    public void testRegex_EmptyInputHandling() {
-        assertFalse(TrainConsistManagementApp.validateTrainID(""));
-        assertFalse(TrainConsistManagementApp.validateCargoCode(""));
-    }
-
-    @Test
-    public void testRegex_ExactPatternMatch() {
-        assertFalse(TrainConsistManagementApp.validateTrainID("TRN-1234XYZ"));
-        assertFalse(TrainConsistManagementApp.validateCargoCode("PET-ABCD"));
+    public void testSafety_EmptyBogieList() {
+        List<GoodsBogie> bogies = new ArrayList<>();
+        assertTrue(TrainConsistManagementApp.isTrainSafetyCompliant(bogies));
     }
 }

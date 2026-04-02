@@ -1,44 +1,40 @@
 package main;
 
-import java.util.regex.Pattern;
-import java.util.regex.Matcher;
-import java.util.Scanner;
+import java.util.*;
+import java.util.stream.*;
 
 public class TrainConsistManagementApp {
 
-    public static boolean validateTrainID(String trainID) {
-        // Regex: TRN- followed by exactly 4 digits
-        Pattern pattern = Pattern.compile("TRN-\\d{4}");
-        Matcher matcher = pattern.matcher(trainID);
-        return matcher.matches();
+    // GoodsBogie class
+    public static class GoodsBogie {
+        public String type;   // e.g., Cylindrical, Rectangular
+        public String cargo;  // e.g., Petroleum, Coal, Grain
+
+        public GoodsBogie(String type, String cargo) {
+            this.type = type;
+            this.cargo = cargo;
+        }
     }
 
-    public static boolean validateCargoCode(String cargoCode) {
-        // Regex: PET- followed by exactly 2 uppercase letters
-        Pattern pattern = Pattern.compile("PET-[A-Z]{2}");
-        Matcher matcher = pattern.matcher(cargoCode);
-        return matcher.matches();
+    // Safety compliance check
+    public static boolean isTrainSafetyCompliant(List<GoodsBogie> goodsBogies) {
+        return goodsBogies.stream()
+                .allMatch(bogie -> !bogie.type.equalsIgnoreCase("Cylindrical")
+                        || bogie.cargo.equalsIgnoreCase("Petroleum"));
     }
 
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
+        List<GoodsBogie> goodsBogies = new ArrayList<>();
+        goodsBogies.add(new GoodsBogie("Cylindrical", "Petroleum"));
+        goodsBogies.add(new GoodsBogie("Rectangular", "Coal"));
+        goodsBogies.add(new GoodsBogie("Open", "Grain"));
 
-        System.out.print("Enter Train ID (format TRN-1234): ");
-        String trainID = sc.nextLine();
-        if (validateTrainID(trainID)) {
-            System.out.println("Train ID is valid.");
+        boolean isSafe = isTrainSafetyCompliant(goodsBogies);
+
+        if (isSafe) {
+            System.out.println("Train is SAFETY COMPLIANT.");
         } else {
-            System.out.println("Train ID is INVALID.");
+            System.out.println("Train is NOT SAFE! Check cargo assignments.");
         }
-
-        System.out.print("Enter Cargo Code (format PET-AB): ");
-        String cargoCode = sc.nextLine();
-        if (validateCargoCode(cargoCode)) {
-            System.out.println("Cargo Code is valid.");
-        } else {
-            System.out.println("Cargo Code is INVALID.");
-        }
-
-        sc.close();
     }
 }
