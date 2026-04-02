@@ -5,38 +5,51 @@ import java.util.stream.Collectors;
 
 public class TrainConsistManagementApp {
 
-    // Bogie class to represent a train bogie
+    // Bogie class
     public static class Bogie {
-        public String type;
-        public int capacity;
+        private String name;
+        private int capacity;
 
-        public Bogie(String type, int capacity) {
-            this.type = type;
+        public Bogie(String name, int capacity) {
+            this.name = name;
             this.capacity = capacity;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public int getCapacity() {
+            return capacity;
         }
 
         @Override
         public String toString() {
-            return type + " [" + capacity + "]";
+            return name + " (" + capacity + " seats)";
         }
     }
 
-    // Method to group bogies by their type
-    public static Map<String, List<Bogie>> groupBogiesByType(List<Bogie> bogies) {
-        return bogies.stream()
-                .collect(Collectors.groupingBy(b -> b.type));
-    }
-
     public static void main(String[] args) {
-        List<Bogie> bogies = Arrays.asList(
-                new Bogie("Sleeper", 72),
-                new Bogie("AC Chair", 60),
-                new Bogie("Sleeper", 70),
-                new Bogie("First Class", 50)
-        );
+        List<Bogie> bogies = new ArrayList<>();
+        bogies.add(new Bogie("Sleeper", 72));
+        bogies.add(new Bogie("AC Chair", 60));
+        bogies.add(new Bogie("First Class", 40));
+        bogies.add(new Bogie("Sleeper", 72));
 
-        Map<String, List<Bogie>> grouped = groupBogiesByType(bogies);
+        // UC9: Group bogies by type
+        Map<String, List<Bogie>> grouped = bogies.stream()
+                .collect(Collectors.groupingBy(Bogie::getName));
 
-        grouped.forEach((type, list) -> System.out.println(type + ": " + list));
+        System.out.println("Grouped Bogies by Type:");
+        grouped.forEach((type, list) -> {
+            System.out.println(type + " -> " + list);
+        });
+
+        // UC10: Count total seats in train
+        int totalSeats = bogies.stream()
+                .map(Bogie::getCapacity)
+                .reduce(0, Integer::sum);
+
+        System.out.println("\nTotal Seating Capacity: " + totalSeats);
     }
 }

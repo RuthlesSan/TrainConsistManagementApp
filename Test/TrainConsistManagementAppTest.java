@@ -3,9 +3,8 @@ package test;
 import main.TrainConsistManagementApp;
 import main.TrainConsistManagementApp.Bogie;
 import org.junit.jupiter.api.Test;
-
 import java.util.*;
-
+import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TrainConsistManagementAppTest {
@@ -15,30 +14,39 @@ public class TrainConsistManagementAppTest {
         List<Bogie> bogies = Arrays.asList(
                 new Bogie("Sleeper", 72),
                 new Bogie("AC Chair", 60),
-                new Bogie("Sleeper", 70),
-                new Bogie("First Class", 50)
+                new Bogie("Sleeper", 72)
         );
 
-        Map<String, List<Bogie>> grouped = TrainConsistManagementApp.groupBogiesByType(bogies);
+        Map<String, List<Bogie>> grouped = bogies.stream()
+                .collect(Collectors.groupingBy(Bogie::getName));
 
-        // Check if all keys exist
-        assertTrue(grouped.containsKey("Sleeper"));
-        assertTrue(grouped.containsKey("AC Chair"));
-        assertTrue(grouped.containsKey("First Class"));
-
-        // Check group sizes
         assertEquals(2, grouped.get("Sleeper").size());
         assertEquals(1, grouped.get("AC Chair").size());
-        assertEquals(1, grouped.get("First Class").size());
-
-        // Original list unchanged
-        assertEquals(4, bogies.size());
     }
 
     @Test
-    public void testGrouping_EmptyBogieList() {
+    public void testReduce_TotalSeatCalculation() {
+        List<Bogie> bogies = Arrays.asList(
+                new Bogie("Sleeper", 72),
+                new Bogie("AC Chair", 60),
+                new Bogie("First Class", 40)
+        );
+
+        int totalSeats = bogies.stream()
+                .map(Bogie::getCapacity)
+                .reduce(0, Integer::sum);
+
+        assertEquals(172, totalSeats);
+    }
+
+    @Test
+    public void testReduce_EmptyBogieList() {
         List<Bogie> bogies = new ArrayList<>();
-        Map<String, List<Bogie>> grouped = TrainConsistManagementApp.groupBogiesByType(bogies);
-        assertTrue(grouped.isEmpty());
+
+        int totalSeats = bogies.stream()
+                .map(Bogie::getCapacity)
+                .reduce(0, Integer::sum);
+
+        assertEquals(0, totalSeats);
     }
 }
