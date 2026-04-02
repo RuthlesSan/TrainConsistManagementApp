@@ -5,36 +5,53 @@ import java.util.stream.*;
 
 public class TrainConsistManagementApp {
 
-    // GoodsBogie class
-    public static class GoodsBogie {
-        public String type;   // e.g., Cylindrical, Rectangular
-        public String cargo;  // e.g., Petroleum, Coal, Grain
+    // Bogie class
+    public static class Bogie {
+        public int capacity;
 
-        public GoodsBogie(String type, String cargo) {
-            this.type = type;
-            this.cargo = cargo;
+        public Bogie(int capacity) {
+            this.capacity = capacity;
         }
     }
 
-    // Safety compliance check
-    public static boolean isTrainSafetyCompliant(List<GoodsBogie> goodsBogies) {
-        return goodsBogies.stream()
-                .allMatch(bogie -> !bogie.type.equalsIgnoreCase("Cylindrical")
-                        || bogie.cargo.equalsIgnoreCase("Petroleum"));
+    // Loop-based filtering
+    public static List<Bogie> filterBogieByCapacityLoop(List<Bogie> bogies, int minCapacity) {
+        List<Bogie> result = new ArrayList<>();
+        for (Bogie b : bogies) {
+            if (b.capacity > minCapacity) {
+                result.add(b);
+            }
+        }
+        return result;
+    }
+
+    // Stream-based filtering
+    public static List<Bogie> filterBogieByCapacityStream(List<Bogie> bogies, int minCapacity) {
+        return bogies.stream()
+                .filter(b -> b.capacity > minCapacity)
+                .collect(Collectors.toList());
     }
 
     public static void main(String[] args) {
-        List<GoodsBogie> goodsBogies = new ArrayList<>();
-        goodsBogies.add(new GoodsBogie("Cylindrical", "Petroleum"));
-        goodsBogies.add(new GoodsBogie("Rectangular", "Coal"));
-        goodsBogies.add(new GoodsBogie("Open", "Grain"));
+        List<Bogie> bogies = Arrays.asList(
+                new Bogie(50),
+                new Bogie(70),
+                new Bogie(80),
+                new Bogie(60)
+        );
 
-        boolean isSafe = isTrainSafetyCompliant(goodsBogies);
+        // Loop timing
+        long startLoop = System.nanoTime();
+        List<Bogie> loopFiltered = filterBogieByCapacityLoop(bogies, 60);
+        long endLoop = System.nanoTime();
+        System.out.println("Loop filtered bogies count: " + loopFiltered.size());
+        System.out.println("Loop execution time (ns): " + (endLoop - startLoop));
 
-        if (isSafe) {
-            System.out.println("Train is SAFETY COMPLIANT.");
-        } else {
-            System.out.println("Train is NOT SAFE! Check cargo assignments.");
-        }
+        // Stream timing
+        long startStream = System.nanoTime();
+        List<Bogie> streamFiltered = filterBogieByCapacityStream(bogies, 60);
+        long endStream = System.nanoTime();
+        System.out.println("Stream filtered bogies count: " + streamFiltered.size());
+        System.out.println("Stream execution time (ns): " + (endStream - startStream));
     }
 }
