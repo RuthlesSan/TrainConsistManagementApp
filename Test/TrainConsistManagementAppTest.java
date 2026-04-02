@@ -1,52 +1,56 @@
 package test;
 
 import main.TrainConsistManagementApp;
-import main.TrainConsistManagementApp.Bogie;
 import org.junit.jupiter.api.Test;
-import java.util.*;
-import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TrainConsistManagementAppTest {
 
     @Test
-    public void testGrouping_BogiesGroupedByType() {
-        List<Bogie> bogies = Arrays.asList(
-                new Bogie("Sleeper", 72),
-                new Bogie("AC Chair", 60),
-                new Bogie("Sleeper", 72)
-        );
-
-        Map<String, List<Bogie>> grouped = bogies.stream()
-                .collect(Collectors.groupingBy(Bogie::getName));
-
-        assertEquals(2, grouped.get("Sleeper").size());
-        assertEquals(1, grouped.get("AC Chair").size());
+    public void testRegex_ValidTrainID() {
+        assertTrue(TrainConsistManagementApp.validateTrainID("TRN-1234"));
     }
 
     @Test
-    public void testReduce_TotalSeatCalculation() {
-        List<Bogie> bogies = Arrays.asList(
-                new Bogie("Sleeper", 72),
-                new Bogie("AC Chair", 60),
-                new Bogie("First Class", 40)
-        );
-
-        int totalSeats = bogies.stream()
-                .map(Bogie::getCapacity)
-                .reduce(0, Integer::sum);
-
-        assertEquals(172, totalSeats);
+    public void testRegex_InvalidTrainIDFormat() {
+        assertFalse(TrainConsistManagementApp.validateTrainID("TRAIN12"));
+        assertFalse(TrainConsistManagementApp.validateTrainID("TRN12A"));
+        assertFalse(TrainConsistManagementApp.validateTrainID("1234-TRN"));
     }
 
     @Test
-    public void testReduce_EmptyBogieList() {
-        List<Bogie> bogies = new ArrayList<>();
+    public void testRegex_ValidCargoCode() {
+        assertTrue(TrainConsistManagementApp.validateCargoCode("PET-AB"));
+    }
 
-        int totalSeats = bogies.stream()
-                .map(Bogie::getCapacity)
-                .reduce(0, Integer::sum);
+    @Test
+    public void testRegex_InvalidCargoCodeFormat() {
+        assertFalse(TrainConsistManagementApp.validateCargoCode("PET-ab"));
+        assertFalse(TrainConsistManagementApp.validateCargoCode("PET123"));
+        assertFalse(TrainConsistManagementApp.validateCargoCode("AB-PET"));
+    }
 
-        assertEquals(0, totalSeats);
+    @Test
+    public void testRegex_TrainIDDigitLengthValidation() {
+        assertFalse(TrainConsistManagementApp.validateTrainID("TRN-123"));
+        assertFalse(TrainConsistManagementApp.validateTrainID("TRN-12345"));
+    }
+
+    @Test
+    public void testRegex_CargoCodeUppercaseValidation() {
+        assertFalse(TrainConsistManagementApp.validateCargoCode("PET-aB"));
+        assertFalse(TrainConsistManagementApp.validateCargoCode("PET-ab"));
+    }
+
+    @Test
+    public void testRegex_EmptyInputHandling() {
+        assertFalse(TrainConsistManagementApp.validateTrainID(""));
+        assertFalse(TrainConsistManagementApp.validateCargoCode(""));
+    }
+
+    @Test
+    public void testRegex_ExactPatternMatch() {
+        assertFalse(TrainConsistManagementApp.validateTrainID("TRN-1234XYZ"));
+        assertFalse(TrainConsistManagementApp.validateCargoCode("PET-ABCD"));
     }
 }
