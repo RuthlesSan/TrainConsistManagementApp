@@ -1,57 +1,74 @@
-package main;
+// Single-file Java Program for UC14
 
-import java.util.*;
-import java.util.stream.*;
+import java.util.ArrayList;
+import java.util.List;
 
+// Custom Exception
+class InvalidCapacityException extends Exception {
+    public InvalidCapacityException(String message) {
+        super(message);
+    }
+}
+
+// Passenger Bogie Class
+class PassengerBogie {
+    private int capacity;
+    private String type;
+
+    public PassengerBogie(String type, int capacity) throws InvalidCapacityException {
+        if (capacity <= 0) {
+            throw new InvalidCapacityException("Invalid capacity: " + capacity + ". Capacity must be > 0.");
+        }
+        this.type = type;
+        this.capacity = capacity;
+    }
+
+    public int getCapacity() {
+        return capacity;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    @Override
+    public String toString() {
+        return "PassengerBogie [type=" + type + ", capacity=" + capacity + "]";
+    }
+}
+
+// Main Application
 public class TrainConsistManagementApp {
 
-    // Bogie class
-    public static class Bogie {
-        public int capacity;
+    private List<PassengerBogie> trainBogies = new ArrayList<>();
 
-        public Bogie(int capacity) {
-            this.capacity = capacity;
+    // Add bogie safely
+    public void addBogie(String type, int capacity) {
+        try {
+            PassengerBogie bogie = new PassengerBogie(type, capacity);
+            trainBogies.add(bogie);
+            System.out.println("Bogie added: " + bogie);
+        } catch (InvalidCapacityException e) {
+            System.out.println("Error: " + e.getMessage());
         }
     }
 
-    // Loop-based filtering
-    public static List<Bogie> filterBogieByCapacityLoop(List<Bogie> bogies, int minCapacity) {
-        List<Bogie> result = new ArrayList<>();
-        for (Bogie b : bogies) {
-            if (b.capacity > minCapacity) {
-                result.add(b);
-            }
+    public void showTrainConsist() {
+        System.out.println("\nCurrent Train Consist:");
+        for (PassengerBogie b : trainBogies) {
+            System.out.println(b);
         }
-        return result;
-    }
-
-    // Stream-based filtering
-    public static List<Bogie> filterBogieByCapacityStream(List<Bogie> bogies, int minCapacity) {
-        return bogies.stream()
-                .filter(b -> b.capacity > minCapacity)
-                .collect(Collectors.toList());
     }
 
     public static void main(String[] args) {
-        List<Bogie> bogies = Arrays.asList(
-                new Bogie(50),
-                new Bogie(70),
-                new Bogie(80),
-                new Bogie(60)
-        );
+        TrainConsistManagementApp train = new TrainConsistManagementApp();
 
-        // Loop timing
-        long startLoop = System.nanoTime();
-        List<Bogie> loopFiltered = filterBogieByCapacityLoop(bogies, 60);
-        long endLoop = System.nanoTime();
-        System.out.println("Loop filtered bogies count: " + loopFiltered.size());
-        System.out.println("Loop execution time (ns): " + (endLoop - startLoop));
+        // Test cases for main execution
+        train.addBogie("Sleeper", 50);      // valid
+        train.addBogie("AC", -10);          // invalid
+        train.addBogie("FirstClass", 20);   // valid
+        train.addBogie("ChairCar", 0);      // invalid
 
-        // Stream timing
-        long startStream = System.nanoTime();
-        List<Bogie> streamFiltered = filterBogieByCapacityStream(bogies, 60);
-        long endStream = System.nanoTime();
-        System.out.println("Stream filtered bogies count: " + streamFiltered.size());
-        System.out.println("Stream execution time (ns): " + (endStream - startStream));
+        train.showTrainConsist();
     }
 }
