@@ -1,56 +1,54 @@
-//Version 7
-import java.util.ArrayList;
-import java.util.Comparator;
+//Version 8
+package main;
+
 import java.util.List;
-
-// Bogie Class
-class Bogie {
-    String name;
-    int capacity;
-
-    // Constructor
-    Bogie(String name, int capacity) {
-        this.name = name;
-        this.capacity = capacity;
-    }
-
-    // toString() for easy printing
-    @Override
-    public String toString() {
-        return name + " -> " + capacity;
-    }
-}
+import java.util.ArrayList;
+import java.util.stream.Collectors;
 
 public class TrainConsistManagementApp {
 
+    // Inner class Bogie
+    public static class Bogie {
+        private String bogieId;
+        private String type;
+        private int capacity;
+
+        public Bogie(String bogieId, String type, int capacity) {
+            this.bogieId = bogieId;
+            this.type = type;
+            this.capacity = capacity;
+        }
+
+        public int getCapacity() {
+            return capacity;
+        }
+
+        public String getType() {
+            return type;
+        }
+
+        @Override
+        public String toString() {
+            return "Bogie ID: " + bogieId + ", Type: " + type + ", Capacity: " + capacity;
+        }
+    }
+
+    // Method to filter bogies by capacity
+    public static List<Bogie> filterHighCapacityBogies(List<Bogie> bogies, int threshold) {
+        return bogies.stream()
+                .filter(b -> b.getCapacity() > threshold)
+                .collect(Collectors.toList());
+    }
+
     public static void main(String[] args) {
-
-        // Welcome Message
-        System.out.println("=== Train Consist Management App ===");
-
-        // Create List of Bogies
         List<Bogie> bogies = new ArrayList<>();
+        bogies.add(new Bogie("B1", "Sleeper", 72));
+        bogies.add(new Bogie("B2", "AC Chair", 60));
+        bogies.add(new Bogie("B3", "First Class", 40));
+        bogies.add(new Bogie("B4", "Sleeper", 80));
+        bogies.add(new Bogie("B5", "AC Chair", 75));
 
-        // Add Bogies
-        bogies.add(new Bogie("Sleeper", 72));
-        bogies.add(new Bogie("AC Chair", 60));
-        bogies.add(new Bogie("First Class", 40));
-
-        System.out.println("\nBefore Sorting:");
-        System.out.println(bogies);
-
-        // Sort by Capacity (Ascending)
-        bogies.sort(Comparator.comparingInt(b -> b.capacity));
-
-        System.out.println("\nAfter Sorting by Capacity (Ascending):");
-        System.out.println(bogies);
-
-        // Sort by Capacity (Descending)
-        bogies.sort(Comparator.comparingInt((Bogie b) -> b.capacity).reversed());
-
-        System.out.println("\nAfter Sorting by Capacity (Descending):");
-        System.out.println(bogies);
-
-        System.out.println("\nSystem ready for further operations...");
+        List<Bogie> filtered = filterHighCapacityBogies(bogies, 70);
+        filtered.forEach(System.out::println);
     }
 }
