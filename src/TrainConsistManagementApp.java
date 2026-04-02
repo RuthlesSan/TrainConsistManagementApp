@@ -1,54 +1,42 @@
-//Version 8
 package main;
 
-import java.util.List;
-import java.util.ArrayList;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class TrainConsistManagementApp {
 
-    // Inner class Bogie
+    // Bogie class to represent a train bogie
     public static class Bogie {
-        private String bogieId;
-        private String type;
-        private int capacity;
+        public String type;
+        public int capacity;
 
-        public Bogie(String bogieId, String type, int capacity) {
-            this.bogieId = bogieId;
+        public Bogie(String type, int capacity) {
             this.type = type;
             this.capacity = capacity;
         }
 
-        public int getCapacity() {
-            return capacity;
-        }
-
-        public String getType() {
-            return type;
-        }
-
         @Override
         public String toString() {
-            return "Bogie ID: " + bogieId + ", Type: " + type + ", Capacity: " + capacity;
+            return type + " [" + capacity + "]";
         }
     }
 
-    // Method to filter bogies by capacity
-    public static List<Bogie> filterHighCapacityBogies(List<Bogie> bogies, int threshold) {
+    // Method to group bogies by their type
+    public static Map<String, List<Bogie>> groupBogiesByType(List<Bogie> bogies) {
         return bogies.stream()
-                .filter(b -> b.getCapacity() > threshold)
-                .collect(Collectors.toList());
+                .collect(Collectors.groupingBy(b -> b.type));
     }
 
     public static void main(String[] args) {
-        List<Bogie> bogies = new ArrayList<>();
-        bogies.add(new Bogie("B1", "Sleeper", 72));
-        bogies.add(new Bogie("B2", "AC Chair", 60));
-        bogies.add(new Bogie("B3", "First Class", 40));
-        bogies.add(new Bogie("B4", "Sleeper", 80));
-        bogies.add(new Bogie("B5", "AC Chair", 75));
+        List<Bogie> bogies = Arrays.asList(
+                new Bogie("Sleeper", 72),
+                new Bogie("AC Chair", 60),
+                new Bogie("Sleeper", 70),
+                new Bogie("First Class", 50)
+        );
 
-        List<Bogie> filtered = filterHighCapacityBogies(bogies, 70);
-        filtered.forEach(System.out::println);
+        Map<String, List<Bogie>> grouped = groupBogiesByType(bogies);
+
+        grouped.forEach((type, list) -> System.out.println(type + ": " + list));
     }
 }

@@ -3,33 +3,42 @@ package test;
 import main.TrainConsistManagementApp;
 import main.TrainConsistManagementApp.Bogie;
 import org.junit.jupiter.api.Test;
-import java.util.List;
-import java.util.ArrayList;
+
+import java.util.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TrainConsistManagementAppTest {
 
-    private List<Bogie> createBogies() {
+    @Test
+    public void testGrouping_BogiesGroupedByType() {
+        List<Bogie> bogies = Arrays.asList(
+                new Bogie("Sleeper", 72),
+                new Bogie("AC Chair", 60),
+                new Bogie("Sleeper", 70),
+                new Bogie("First Class", 50)
+        );
+
+        Map<String, List<Bogie>> grouped = TrainConsistManagementApp.groupBogiesByType(bogies);
+
+        // Check if all keys exist
+        assertTrue(grouped.containsKey("Sleeper"));
+        assertTrue(grouped.containsKey("AC Chair"));
+        assertTrue(grouped.containsKey("First Class"));
+
+        // Check group sizes
+        assertEquals(2, grouped.get("Sleeper").size());
+        assertEquals(1, grouped.get("AC Chair").size());
+        assertEquals(1, grouped.get("First Class").size());
+
+        // Original list unchanged
+        assertEquals(4, bogies.size());
+    }
+
+    @Test
+    public void testGrouping_EmptyBogieList() {
         List<Bogie> bogies = new ArrayList<>();
-        bogies.add(new Bogie("B1", "Sleeper", 72));
-        bogies.add(new Bogie("B2", "AC Chair", 60));
-        bogies.add(new Bogie("B3", "First Class", 40));
-        bogies.add(new Bogie("B4", "Sleeper", 80));
-        bogies.add(new Bogie("B5", "AC Chair", 75));
-        return bogies;
-    }
-
-    @Test
-    public void testFilter_CapacityGreaterThanThreshold() {
-        List<Bogie> result = TrainConsistManagementApp.filterHighCapacityBogies(createBogies(), 70);
-        result.forEach(System.out::println);
-        assertTrue(result.stream().allMatch(b -> b.getCapacity() > 70));
-    }
-
-    @Test
-    public void testFilter_NoBogiesMatching() {
-        List<Bogie> result = TrainConsistManagementApp.filterHighCapacityBogies(createBogies(), 100);
-        System.out.println("Filtered bogies size: " + result.size());
-        assertTrue(result.isEmpty());
+        Map<String, List<Bogie>> grouped = TrainConsistManagementApp.groupBogiesByType(bogies);
+        assertTrue(grouped.isEmpty());
     }
 }
